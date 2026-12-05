@@ -61,21 +61,21 @@ const GITHUB_USERNAME_REGEX = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38
  * returns only { id, topic_count } without embedded topic lists.
  */
 const FALLBACK_ENTRY_TOPICS: Record<string, string[]> = {
-  backend: ['Internet & HTTP', 'Basic Terminal Usage', 'Version Control Systems (Git)'],
-  frontend: ['Internet Basics', 'HTML Fundamentals', 'CSS Basics'],
-  'frontend-beginner': ['HTML', 'CSS', 'JavaScript'],
-  'full-stack': ['HTML & CSS Basics', 'JavaScript Fundamentals', 'Git & GitHub'],
-  'ai-engineer': ['Python Fundamentals', 'Linear Algebra & Probability', 'Intro to LLMs & APIs'],
-  devops: ['Operating Systems & Linux', 'Networking Fundamentals', 'Git Basics'],
-  'computer-science': ['Asymptotic Notation (Big-O)', 'Data Structures Intro', 'Recursion Basics'],
-  python: ['Learn the Basics', 'Variables & Data Types', 'Control Flow & Functions'],
-  'python-developer': ['Python Syntax & Types', 'Functions & Modules', 'Virtual Environments'],
-  javascript: ['Variables & Types', 'Control Flow & Loops', 'Functions & Scope'],
-  typescript: ['Type Basics', 'Interfaces & Type Aliases', 'Functions & Generics'],
-  golang: ['Go Basics & Packages', 'Variables & Control Flow', 'Slices, Maps & Structs'],
-  rust: ['Cargo & Basics', 'Ownership & Borrowing', 'Structs & Enums'],
-  java: ['Java Syntax & JVM', 'OOP Fundamentals', 'Collections Framework'],
-  cpp: ['C++ Basics & Compilation', 'Pointers & References', 'Standard Template Library'],
+  backend: ['Internet', 'Git and Terminal Usage', 'Version Control Systems'],
+  frontend: ['Internet', 'HTML', 'JavaScript'],
+  'frontend-beginner': ['HTML', 'JavaScript', 'Git'],
+  'full-stack': ['HTML', 'JavaScript', 'Git and GitHub'],
+  'ai-engineer': ['Python', 'Basic Machine Learning', 'What is Machine Learning?'],
+  devops: ['Linux Basics', 'Networking Fundamentals', 'Git'],
+  'computer-science': ['Programming Fundamentals', 'Basic Data Structures', 'Data Structures and Algorithms'],
+  python: ['Learn the Basics', 'All about Variables', 'Control Flow'],
+  'python-developer': ['Learn the Basics', 'Python', 'Functions'],
+  javascript: ['Introduction to JavaScript', 'All about Variables', 'Control Flow'],
+  typescript: ['Introduction to TypeScript', 'Type Compatibility'],
+  golang: ['Learn the Basics', 'Functions'],
+  rust: ['Introduction to Language', 'Learn the Basics'],
+  java: ['Learn the Basics', 'OOP Fundamentals'],
+  cpp: ['Introduction to Language', 'Learn the Basics', 'Standard Library + STL'],
 };
 
 /**

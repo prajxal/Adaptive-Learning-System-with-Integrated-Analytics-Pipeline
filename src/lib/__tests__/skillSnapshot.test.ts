@@ -110,7 +110,7 @@ describe('selectEntryLevelTopics', () => {
     const selection = selectEntryLevelTopics([{ id: 'backend', topic_count: 68 }], 'backend', 2);
     expect(selection.roadmap_id).toBe('backend');
     expect(selection.topic_count).toBe(68);
-    expect(selection.entry_topics).toEqual(['Internet & HTTP', 'Basic Terminal Usage']);
+    expect(selection.entry_topics).toEqual(['Internet', 'Git and Terminal Usage']);
     expect(selection.source).toBe('catalog_fallback');
   });
 });
