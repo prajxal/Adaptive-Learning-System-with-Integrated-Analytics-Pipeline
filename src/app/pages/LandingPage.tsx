@@ -4,6 +4,39 @@ import { Sparkles, ArrowRight, BookOpen, Target, TrendingUp, Search, Layout, Pla
 import { useAuth } from '@clerk/clerk-react';
 import { usePostHog } from '@posthog/react';
 
+const HERO_IMAGE_SRC: string | null = null;
+
+const VERSION_B_COPY = {
+  hero: {
+    badge: 'Free to start · Learns from your GitHub and resume',
+    headline: 'Stop guessing what to learn next.',
+    subheadline:
+      'Connect your GitHub or upload your resume. LearnPath AI maps what you already know and builds a roadmap of what to learn next, in the right order.',
+    primaryCta: 'Build my learning path — free',
+    primaryMicrocopy: 'Free to start. No credit card.',
+    secondaryCta: 'See how it works',
+    imageCaption: 'Your roadmap, built from your own skills.',
+  },
+  proofPoints: [
+    {
+      title: 'Reads your real work',
+      description: 'GitHub repositories and resume PDF feed your skill profile.',
+    },
+    {
+      title: 'Ordered by prerequisites',
+      description: 'you only see topics you are ready to start.',
+    },
+    {
+      title: 'AI Mentor with your live progress',
+      description: 'answers use your actual XP, skills and next course.',
+    },
+  ],
+  bottomCta: {
+    body: 'Connect GitHub or upload a resume and see what to learn next.',
+    buttonLabel: 'Build my learning path — free',
+  },
+} as const;
+
 export function LandingPage() {
   const navigate = useNavigate();
   const { isLoaded, isSignedIn } = useAuth();
@@ -79,65 +112,100 @@ export function LandingPage() {
             <div className="space-y-8">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#111118] border border-[rgba(0,255,178,0.3)] rounded-full backdrop-blur-sm shadow-[0_0_10px_rgba(0,255,178,0.1)]">
                 <Sparkles className="w-4 h-4 text-[#00FFB2]" />
-                <span className="text-sm font-medium text-gray-200" style={monoStyle}>Introducing Next-Gen Learning</span>
+                <span className="text-sm font-medium text-gray-200" style={monoStyle}>{VERSION_B_COPY.hero.badge}</span>
               </div>
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
-                <span className="text-[#00FFB2] drop-shadow-[0_0_15px_rgba(0,255,178,0.3)]">AI-Powered</span> Personalized Engineering Learning Paths
+                {VERSION_B_COPY.hero.headline}
               </h1>
               <p className="text-lg sm:text-xl text-gray-400 max-w-2xl">
-                Master engineering skills faster with adaptive roadmaps, curated resources, and intelligent progress tracking — tailored specifically to your skill level.
+                {VERSION_B_COPY.hero.subheadline}
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'hero' })} className="flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-6 py-3 rounded-lg font-bold hover:bg-[#00FFB2]/10 transition-colors shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_20px_rgba(0,255,178,0.3)]">
-                  Get Started Free
-                  <ArrowRight className="w-5 h-5" />
-                </Link>
-                <Link to="/roadmaps" onClick={() => posthog?.capture('explore_roadmaps_clicked', { location: 'hero' })} className="flex items-center justify-center gap-2 bg-[#111118]/80 border border-white/10 text-white px-6 py-3 rounded-lg font-bold hover:border-white/30 transition-colors backdrop-blur-sm">
-                  Explore Roadmaps
-                </Link>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                <div className="flex flex-col items-stretch sm:items-start">
+                  <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'hero' })} className="flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-6 py-3 rounded-lg font-bold hover:bg-[#00FFB2]/10 transition-colors shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_20px_rgba(0,255,178,0.3)]">
+                    {VERSION_B_COPY.hero.primaryCta}
+                    <ArrowRight className="w-5 h-5" />
+                  </Link>
+                  <span className="mt-2 text-xs text-gray-400 text-center sm:text-left">
+                    {VERSION_B_COPY.hero.primaryMicrocopy}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    posthog?.capture('explore_roadmaps_clicked', { location: 'hero' });
+                    scrollToSection('how-it-works');
+                  }}
+                  className="flex items-center justify-center gap-2 bg-[#111118]/80 border border-white/10 text-white px-6 py-3 rounded-lg font-bold hover:border-white/30 transition-colors backdrop-blur-sm cursor-pointer"
+                >
+                  {VERSION_B_COPY.hero.secondaryCta}
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-white/10">
+                {VERSION_B_COPY.proofPoints.map((point) => (
+                  <div key={point.title} className="space-y-1">
+                    <p className="text-sm font-semibold text-white">{point.title}</p>
+                    <p className="text-xs text-gray-400 leading-relaxed">{point.description}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
             <div className="relative mx-auto w-full max-w-md lg:max-w-full">
-              {/* Dashboard Preview Mockup */}
-              <div className="aspect-[4/3] rounded-2xl bg-[#0A0A0F] border border-[rgba(0,255,178,0.2)] shadow-[0_0_30px_rgba(0,255,178,0.1)] p-4 overflow-hidden transform md:-rotate-2 hover:rotate-0 transition-transform duration-500 relative">
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] to-transparent z-10 pointer-events-none"></div>
-                <div className="flex items-center gap-2 mb-4">
-                  <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
-                  <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
-                  <div className="w-3 h-3 rounded-full bg-[#00FFB2]/80 shadow-[0_0_8px_rgba(0,255,178,0.5)]"></div>
-                </div>
-                <div className="space-y-4">
-                  <div className="h-8 bg-[#111118] border border-white/5 rounded w-1/3"></div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="h-24 bg-[#111118] border border-[rgba(0,255,178,0.15)] rounded-lg p-3 relative overflow-hidden">
-                      <div className="absolute top-0 right-0 w-16 h-16 bg-[#00FFB2]/5 blur-2xl"></div>
-                      <div className="h-4 bg-gray-700/50 w-1/2 rounded mb-2"></div>
-                      <div className="h-2 bg-gray-800 w-full rounded mt-4">
-                        <div className="h-2 bg-[#00FFB2] w-3/4 rounded shadow-[0_0_8px_rgba(0,255,178,0.5)]"></div>
+              {HERO_IMAGE_SRC ? (
+                <figure className="space-y-3">
+                  <div className="rounded-2xl bg-[#0A0A0F] border border-[rgba(0,255,178,0.2)] shadow-[0_0_30px_rgba(0,255,178,0.1)] overflow-hidden">
+                    <img
+                      src={HERO_IMAGE_SRC}
+                      alt={VERSION_B_COPY.hero.imageCaption}
+                      className="w-full h-auto block"
+                    />
+                  </div>
+                  <figcaption className="text-xs text-gray-400 text-center" style={monoStyle}>
+                    {VERSION_B_COPY.hero.imageCaption}
+                  </figcaption>
+                </figure>
+              ) : (
+                /* Dashboard Preview Mockup */
+                <div className="aspect-[4/3] rounded-2xl bg-[#0A0A0F] border border-[rgba(0,255,178,0.2)] shadow-[0_0_30px_rgba(0,255,178,0.1)] p-4 overflow-hidden transform md:-rotate-2 hover:rotate-0 transition-transform duration-500 relative">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0F] to-transparent z-10 pointer-events-none"></div>
+                  <div className="flex items-center gap-2 mb-4">
+                    <div className="w-3 h-3 rounded-full bg-red-500/80"></div>
+                    <div className="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                    <div className="w-3 h-3 rounded-full bg-[#00FFB2]/80 shadow-[0_0_8px_rgba(0,255,178,0.5)]"></div>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="h-8 bg-[#111118] border border-white/5 rounded w-1/3"></div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="h-24 bg-[#111118] border border-[rgba(0,255,178,0.15)] rounded-lg p-3 relative overflow-hidden">
+                        <div className="absolute top-0 right-0 w-16 h-16 bg-[#00FFB2]/5 blur-2xl"></div>
+                        <div className="h-4 bg-gray-700/50 w-1/2 rounded mb-2"></div>
+                        <div className="h-2 bg-gray-800 w-full rounded mt-4">
+                          <div className="h-2 bg-[#00FFB2] w-3/4 rounded shadow-[0_0_8px_rgba(0,255,178,0.5)]"></div>
+                        </div>
+                      </div>
+                      <div className="h-24 bg-[#111118] rounded-lg p-3 border border-white/10">
+                        <div className="h-4 bg-gray-700/50 w-2/3 rounded mb-2"></div>
+                        <div className="h-2 bg-gray-800 w-full rounded mt-4">
+                          <div className="h-2 bg-indigo-500 w-1/4 rounded"></div>
+                        </div>
                       </div>
                     </div>
-                    <div className="h-24 bg-[#111118] rounded-lg p-3 border border-white/10">
-                      <div className="h-4 bg-gray-700/50 w-2/3 rounded mb-2"></div>
-                      <div className="h-2 bg-gray-800 w-full rounded mt-4">
-                        <div className="h-2 bg-indigo-500 w-1/4 rounded"></div>
+                    <div className="h-32 bg-[#111118] rounded-lg border border-[rgba(0,255,178,0.1)] p-4 relative z-0">
+                      <div className="h-4 bg-gray-700/50 w-1/4 rounded mb-4"></div>
+                      <div className="flex gap-2">
+                        <div className="w-10 h-10 rounded-full bg-[#00FFB2]/10 border border-[#00FFB2]/30 flex items-center justify-center shadow-[0_0_10px_rgba(0,255,178,0.1)]">
+                          <Play className="w-4 h-4 text-[#00FFB2]" />
+                        </div>
+                        <div className="flex-1 space-y-2 py-1">
+                          <div className="h-3 bg-gray-700/50 rounded w-3/4"></div>
+                          <div className="h-3 bg-gray-700/50 rounded w-1/2"></div>
+                        </div>
                       </div>
                     </div>
                   </div>
-                  <div className="h-32 bg-[#111118] rounded-lg border border-[rgba(0,255,178,0.1)] p-4 relative z-0">
-                    <div className="h-4 bg-gray-700/50 w-1/4 rounded mb-4"></div>
-                    <div className="flex gap-2">
-                      <div className="w-10 h-10 rounded-full bg-[#00FFB2]/10 border border-[#00FFB2]/30 flex items-center justify-center shadow-[0_0_10px_rgba(0,255,178,0.1)]">
-                        <Play className="w-4 h-4 text-[#00FFB2]" />
-                      </div>
-                      <div className="flex-1 space-y-2 py-1">
-                        <div className="h-3 bg-gray-700/50 rounded w-3/4"></div>
-                        <div className="h-3 bg-gray-700/50 rounded w-1/2"></div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -341,10 +409,10 @@ export function LandingPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
           <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-8 text-white">Start learning smarter today</h2>
           <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-            Join thousands of developers who are mastering new skills with personalized, AI-driven learning paths.
+            {VERSION_B_COPY.bottomCta.body}
           </p>
           <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'bottom_cta' })} className="inline-flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-8 py-4 rounded-xl text-lg font-bold hover:bg-[#00FFB2]/10 transition-all shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_25px_rgba(0,255,178,0.3)] hover:-translate-y-1">
-            Create Free Account
+            {VERSION_B_COPY.bottomCta.buttonLabel}
             <ArrowRight className="w-6 h-6" />
           </Link>
         </div>
