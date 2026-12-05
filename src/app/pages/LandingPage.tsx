@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles, ArrowRight, BookOpen, Target, TrendingUp, Search, Layout, Play, Activity } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
 import { usePostHog } from '@posthog/react';
+import { SkillSnapshot } from '../components/SkillSnapshot';
 
 const HERO_IMAGE_SRC: string | null = null;
 
@@ -210,6 +211,8 @@ export function LandingPage() {
           </div>
         </div>
       </div>
+
+      <SkillSnapshot />
 
       {/* SECTION 3 — Problem Section */}
       <div className="py-24 bg-[#0A0A0F] border-t border-white/5 relative z-10">
