@@ -1,3 +1,5 @@
+import os
+
 from dotenv import load_dotenv
 load_dotenv()
 
@@ -35,11 +37,30 @@ import models.user_skill
 
 app = FastAPI(title="AI Learning Path Recommendation System")
 
+def parse_extra_allowed_origins(raw: str | None) -> list[str]:
+    """Parse comma-separated HTTPS or http://localhost origins without wildcards."""
+    if not raw:
+        return []
+    parsed: list[str] = []
+    for item in raw.split(","):
+        origin = item.strip().rstrip("/")
+        if not origin or "*" in origin:
+            continue
+        is_https = origin.startswith("https://") and len(origin) > len("https://")
+        is_localhost = origin == "http://localhost" or origin.startswith("http://localhost:")
+        if (is_https or is_localhost) and origin not in parsed:
+            parsed.append(origin)
+    return parsed
+
+
 allowed_origins = [
     "http://localhost:5173",              # local dev
     "http://127.0.0.1:8000",              # local dev fallback
     "https://adaptive-learning-system-with-integ.vercel.app",    # vercel deployment
 ]
+for extra_origin in parse_extra_allowed_origins(os.getenv("EXTRA_ALLOWED_ORIGINS")):
+    if extra_origin not in allowed_origins:
+        allowed_origins.append(extra_origin)
 
 app.add_middleware(
     CORSMiddleware,
