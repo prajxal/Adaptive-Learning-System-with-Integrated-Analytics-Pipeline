@@ -1,38 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import {
-  FLAG_TIMEOUT_MS,
-  LANDING_HERO_FLAG_KEY,
   SIGNUP_CLOCK_SKEW_MS,
   SIGNUP_WINDOW_MS,
   getSignupMethod,
   getSignupTrackedStorageKey,
   isRecentSignup,
-  resolveHeroVariant,
 } from '../landingExperiment';
-
-describe('resolveHeroVariant', () => {
-  it('returns pending when undefined and not timed out', () => {
-    expect(resolveHeroVariant(undefined, false)).toBe('pending');
-  });
-
-  it('returns control when timed out even if flagValue is undefined', () => {
-    expect(resolveHeroVariant(undefined, true)).toBe('control');
-  });
-
-  it('maps test and control values accurately', () => {
-    expect(resolveHeroVariant('test', false)).toBe('test');
-    expect(resolveHeroVariant('test', true)).toBe('test');
-    expect(resolveHeroVariant('control', false)).toBe('control');
-    expect(resolveHeroVariant(false, false)).toBe('control');
-    expect(resolveHeroVariant(true, false)).toBe('control');
-    expect(resolveHeroVariant('unexpected', false)).toBe('control');
-  });
-
-  it('exports expected flag key and 3s timeout', () => {
-    expect(LANDING_HERO_FLAG_KEY).toBe('landing-hero-v2');
-    expect(FLAG_TIMEOUT_MS).toBe(3000);
-  });
-});
 
 describe('isRecentSignup', () => {
   const now = 1_700_000_000_000;

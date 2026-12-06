@@ -1,14 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Sparkles, ArrowRight, BookOpen, Target, TrendingUp, Search, Layout, Play, Activity } from 'lucide-react';
 import { useAuth } from '@clerk/clerk-react';
-import { useFeatureFlagVariantKey, usePostHog } from '@posthog/react';
+import { usePostHog } from '@posthog/react';
 import { SkillSnapshot } from '../components/SkillSnapshot';
-import {
-  FLAG_TIMEOUT_MS,
-  LANDING_HERO_FLAG_KEY,
-  resolveHeroVariant,
-} from '../../lib/landingExperiment';
 
 const HERO_IMAGE_SRC: string | null = null;
 
@@ -42,20 +37,6 @@ const VERSION_B_COPY = {
     buttonLabel: 'Build my learning path — free',
   },
 } as const;
-
-function LandingFlagObserver({
-  onVariantChange,
-}: {
-  onVariantChange: (value: string | boolean | undefined) => void;
-}) {
-  const variantValue = useFeatureFlagVariantKey(LANDING_HERO_FLAG_KEY);
-
-  useEffect(() => {
-    onVariantChange(variantValue);
-  }, [variantValue, onVariantChange]);
-
-  return null;
-}
 
 function DashboardMockup() {
   return (
@@ -105,26 +86,12 @@ export function LandingPage() {
   const navigate = useNavigate();
   const { isLoaded, isSignedIn } = useAuth();
   const posthog = usePostHog();
-  const [flagValue, setFlagValue] = useState<string | boolean | undefined>(undefined);
-  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
       navigate('/dashboard');
     }
   }, [isLoaded, isSignedIn, navigate]);
-
-  useEffect(() => {
-    if (!isLoaded || isSignedIn || flagValue !== undefined || timedOut) return;
-    const timer = window.setTimeout(() => {
-      setTimedOut(true);
-    }, FLAG_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
-  }, [isLoaded, isSignedIn, flagValue, timedOut]);
-
-  const shouldObserveFlag = isLoaded && !isSignedIn && !timedOut;
-  const heroState =
-    !isLoaded || isSignedIn ? 'pending' : resolveHeroVariant(flagValue, timedOut);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
@@ -137,7 +104,6 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#0A0A0F] font-sans text-white relative overflow-x-hidden">
-      {shouldObserveFlag && <LandingFlagObserver onVariantChange={setFlagValue} />}
       {/* Scanline / noise texture overlay */}
       <div className="pointer-events-none fixed inset-0 z-0 opacity-50" style={{
         backgroundImage: `repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 178, 0.03) 2px, rgba(0, 255, 178, 0.03) 4px)`
@@ -187,123 +153,72 @@ export function LandingPage() {
         <div className="absolute bottom-1/4 right-1/4 w-[30rem] h-[30rem] bg-indigo-600/10 rounded-full blur-[150px] pointer-events-none -z-10 animate-pulse delay-1000"></div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          {heroState === 'pending' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center min-h-[420px]" aria-busy="true" aria-label="Loading hero">
-              <div className="space-y-8">
-                <div className="h-8 w-56 rounded-full bg-[#111118] border border-white/10 animate-pulse" />
-                <div className="space-y-3">
-                  <div className="h-12 sm:h-14 w-full rounded-lg bg-[#111118] border border-white/10 animate-pulse" />
-                  <div className="h-12 sm:h-14 w-4/5 rounded-lg bg-[#111118] border border-white/10 animate-pulse" />
-                </div>
-                <div className="space-y-2 max-w-2xl">
-                  <div className="h-5 w-full rounded bg-[#111118] animate-pulse" />
-                  <div className="h-5 w-3/4 rounded bg-[#111118] animate-pulse" />
-                </div>
-                <div className="flex flex-col sm:flex-row gap-4">
-                  <div className="h-12 w-52 rounded-lg bg-[#111118] border border-white/10 animate-pulse" />
-                  <div className="h-12 w-44 rounded-lg bg-[#111118] border border-white/10 animate-pulse" />
-                </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#111118] border border-[rgba(0,255,178,0.3)] rounded-full backdrop-blur-sm shadow-[0_0_10px_rgba(0,255,178,0.1)]">
+                <Sparkles className="w-4 h-4 text-[#00FFB2]" />
+                <span className="text-sm font-medium text-gray-200" style={monoStyle}>{VERSION_B_COPY.hero.badge}</span>
               </div>
-              <div className="relative mx-auto w-full max-w-md lg:max-w-full">
-                <div className="aspect-[4/3] rounded-2xl bg-[#111118] border border-white/10 animate-pulse" />
-              </div>
-            </div>
-          ) : heroState === 'control' ? (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-8">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#111118] border border-[rgba(0,255,178,0.3)] rounded-full backdrop-blur-sm shadow-[0_0_10px_rgba(0,255,178,0.1)]">
-                  <Sparkles className="w-4 h-4 text-[#00FFB2]" />
-                  <span className="text-sm font-medium text-gray-200" style={monoStyle}>Introducing Next-Gen Learning</span>
-                </div>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
-                  <span className="text-[#00FFB2] drop-shadow-[0_0_15px_rgba(0,255,178,0.3)]">AI-Powered</span> Personalized Engineering Learning Paths
-                </h1>
-                <p className="text-lg sm:text-xl text-gray-400 max-w-2xl">
-                  Master engineering skills faster with adaptive roadmaps, curated resources, and intelligent progress tracking — tailored specifically to your skill level.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
+                {VERSION_B_COPY.hero.headline}
+              </h1>
+              <p className="text-lg sm:text-xl text-gray-400 max-w-2xl">
+                {VERSION_B_COPY.hero.subheadline}
+              </p>
+              <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+                <div className="flex flex-col items-stretch sm:items-start">
                   <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'hero' })} className="flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-6 py-3 rounded-lg font-bold hover:bg-[#00FFB2]/10 transition-colors shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_20px_rgba(0,255,178,0.3)]">
-                    Get Started Free
+                    {VERSION_B_COPY.hero.primaryCta}
                     <ArrowRight className="w-5 h-5" />
                   </Link>
-                  <Link to="/roadmaps" onClick={() => posthog?.capture('explore_roadmaps_clicked', { location: 'hero' })} className="flex items-center justify-center gap-2 bg-[#111118]/80 border border-white/10 text-white px-6 py-3 rounded-lg font-bold hover:border-white/30 transition-colors backdrop-blur-sm">
-                    Explore Roadmaps
-                  </Link>
+                  <span className="mt-2 text-xs text-gray-400 text-center sm:text-left">
+                    {VERSION_B_COPY.hero.primaryMicrocopy}
+                  </span>
                 </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    posthog?.capture('explore_roadmaps_clicked', { location: 'hero' });
+                    scrollToSection('how-it-works');
+                  }}
+                  className="flex items-center justify-center gap-2 bg-[#111118]/80 border border-white/10 text-white px-6 py-3 rounded-lg font-bold hover:border-white/30 transition-colors backdrop-blur-sm cursor-pointer"
+                >
+                  {VERSION_B_COPY.hero.secondaryCta}
+                </button>
               </div>
-
-              <div className="relative mx-auto w-full max-w-md lg:max-w-full">
-                <DashboardMockup />
-              </div>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-8">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#111118] border border-[rgba(0,255,178,0.3)] rounded-full backdrop-blur-sm shadow-[0_0_10px_rgba(0,255,178,0.1)]">
-                  <Sparkles className="w-4 h-4 text-[#00FFB2]" />
-                  <span className="text-sm font-medium text-gray-200" style={monoStyle}>{VERSION_B_COPY.hero.badge}</span>
-                </div>
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight text-white">
-                  {VERSION_B_COPY.hero.headline}
-                </h1>
-                <p className="text-lg sm:text-xl text-gray-400 max-w-2xl">
-                  {VERSION_B_COPY.hero.subheadline}
-                </p>
-                <div className="flex flex-col sm:flex-row sm:items-start gap-4">
-                  <div className="flex flex-col items-stretch sm:items-start">
-                    <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'hero' })} className="flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-6 py-3 rounded-lg font-bold hover:bg-[#00FFB2]/10 transition-colors shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_20px_rgba(0,255,178,0.3)]">
-                      {VERSION_B_COPY.hero.primaryCta}
-                      <ArrowRight className="w-5 h-5" />
-                    </Link>
-                    <span className="mt-2 text-xs text-gray-400 text-center sm:text-left">
-                      {VERSION_B_COPY.hero.primaryMicrocopy}
-                    </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-white/10">
+                {VERSION_B_COPY.proofPoints.map((point) => (
+                  <div key={point.title} className="space-y-1">
+                    <p className="text-sm font-semibold text-white">{point.title}</p>
+                    <p className="text-xs text-gray-400 leading-relaxed">{point.description}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      posthog?.capture('explore_roadmaps_clicked', { location: 'hero' });
-                      scrollToSection('how-it-works');
-                    }}
-                    className="flex items-center justify-center gap-2 bg-[#111118]/80 border border-white/10 text-white px-6 py-3 rounded-lg font-bold hover:border-white/30 transition-colors backdrop-blur-sm cursor-pointer"
-                  >
-                    {VERSION_B_COPY.hero.secondaryCta}
-                  </button>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-white/10">
-                  {VERSION_B_COPY.proofPoints.map((point) => (
-                    <div key={point.title} className="space-y-1">
-                      <p className="text-sm font-semibold text-white">{point.title}</p>
-                      <p className="text-xs text-gray-400 leading-relaxed">{point.description}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="relative mx-auto w-full max-w-md lg:max-w-full">
-                {HERO_IMAGE_SRC ? (
-                  <figure className="space-y-3">
-                    <div className="rounded-2xl bg-[#0A0A0F] border border-[rgba(0,255,178,0.2)] shadow-[0_0_30px_rgba(0,255,178,0.1)] overflow-hidden">
-                      <img
-                        src={HERO_IMAGE_SRC}
-                        alt={VERSION_B_COPY.hero.imageCaption}
-                        className="w-full h-auto block"
-                      />
-                    </div>
-                    <figcaption className="text-xs text-gray-400 text-center" style={monoStyle}>
-                      {VERSION_B_COPY.hero.imageCaption}
-                    </figcaption>
-                  </figure>
-                ) : (
-                  <DashboardMockup />
-                )}
+                ))}
               </div>
             </div>
-          )}
+
+            <div className="relative mx-auto w-full max-w-md lg:max-w-full">
+              {HERO_IMAGE_SRC ? (
+                <figure className="space-y-3">
+                  <div className="rounded-2xl bg-[#0A0A0F] border border-[rgba(0,255,178,0.2)] shadow-[0_0_30px_rgba(0,255,178,0.1)] overflow-hidden">
+                    <img
+                      src={HERO_IMAGE_SRC}
+                      alt={VERSION_B_COPY.hero.imageCaption}
+                      className="w-full h-auto block"
+                    />
+                  </div>
+                  <figcaption className="text-xs text-gray-400 text-center" style={monoStyle}>
+                    {VERSION_B_COPY.hero.imageCaption}
+                  </figcaption>
+                </figure>
+              ) : (
+                <DashboardMockup />
+              )}
+            </div>
+          </div>
         </div>
       </div>
 
-      {heroState === 'test' && <SkillSnapshot />}
+      <SkillSnapshot />
 
       {/* SECTION 3 — Problem Section */}
       <div className="py-24 bg-[#0A0A0F] border-t border-white/5 relative z-10">
@@ -501,35 +416,14 @@ export function LandingPage() {
       <div className="py-32 bg-[#0A0A0F] border-t border-white/5 relative overflow-hidden z-10">
         <div className="absolute inset-0 bg-[#00FFB2]/5 animate-pulse"></div>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          {heroState === 'pending' ? (
-            <div className="space-y-8 flex flex-col items-center" aria-busy="true" aria-label="Loading call to action">
-              <div className="h-12 w-3/4 max-w-lg rounded-lg bg-[#111118] border border-white/10 animate-pulse" />
-              <div className="h-6 w-2/3 max-w-md rounded bg-[#111118] animate-pulse" />
-              <div className="h-14 w-64 rounded-xl bg-[#111118] border border-white/10 animate-pulse" />
-            </div>
-          ) : heroState === 'control' ? (
-            <>
-              <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-8 text-white">Start learning smarter today</h2>
-              <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-                Join thousands of developers who are mastering new skills with personalized, AI-driven learning paths.
-              </p>
-              <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'bottom_cta' })} className="inline-flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-8 py-4 rounded-xl text-lg font-bold hover:bg-[#00FFB2]/10 transition-all shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_25px_rgba(0,255,178,0.3)] hover:-translate-y-1">
-                Create Free Account
-                <ArrowRight className="w-6 h-6" />
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-8 text-white">Start learning smarter today</h2>
-              <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-                {VERSION_B_COPY.bottomCta.body}
-              </p>
-              <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'bottom_cta' })} className="inline-flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-8 py-4 rounded-xl text-lg font-bold hover:bg-[#00FFB2]/10 transition-all shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_25px_rgba(0,255,178,0.3)] hover:-translate-y-1">
-                {VERSION_B_COPY.bottomCta.buttonLabel}
-                <ArrowRight className="w-6 h-6" />
-              </Link>
-            </>
-          )}
+          <h2 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-8 text-white">Start learning smarter today</h2>
+          <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
+            {VERSION_B_COPY.bottomCta.body}
+          </p>
+          <Link to="/signup" onClick={() => posthog?.capture('signup_cta_clicked', { location: 'bottom_cta' })} className="inline-flex items-center justify-center gap-2 bg-transparent border border-[#00FFB2]/70 text-[#00FFB2] px-8 py-4 rounded-xl text-lg font-bold hover:bg-[#00FFB2]/10 transition-all shadow-[0_0_15px_rgba(0,255,178,0.15)] hover:shadow-[0_0_25px_rgba(0,255,178,0.3)] hover:-translate-y-1">
+            {VERSION_B_COPY.bottomCta.buttonLabel}
+            <ArrowRight className="w-6 h-6" />
+          </Link>
         </div>
       </div>
 

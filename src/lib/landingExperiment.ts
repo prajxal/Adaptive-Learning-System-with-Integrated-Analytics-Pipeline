@@ -1,31 +1,11 @@
-export const LANDING_HERO_FLAG_KEY = 'landing-hero-v2';
-export const FLAG_TIMEOUT_MS = 3000;
 export const SIGNUP_WINDOW_MS = 2 * 60 * 1000;
 export const SIGNUP_CLOCK_SKEW_MS = 30 * 1000;
-
-export type HeroVariant = 'control' | 'test';
-export type HeroExperimentState = HeroVariant | 'pending';
 
 export interface SignupMethodUserLike {
   externalAccounts?: ReadonlyArray<{ provider?: string | null }> | null;
   passwordEnabled?: boolean | null;
   primaryEmailAddressId?: string | null;
   primaryPhoneNumberId?: string | null;
-}
-
-/**
- * Resolve the active landing hero experiment state from PostHog's flag value
- * and timeout status. Defaults to 'control' on timeout or non-'test' values.
- */
-export function resolveHeroVariant(
-  flagValue: string | boolean | undefined,
-  timedOut: boolean
-): HeroExperimentState {
-  if (flagValue === 'test') return 'test';
-  if (flagValue === 'control' || flagValue === false) return 'control';
-  if (timedOut) return 'control';
-  if (flagValue === undefined) return 'pending';
-  return 'control';
 }
 
 /**
