@@ -6,7 +6,7 @@ import {
   type ComputedSkillWeight,
   type GitHubRepoSummary,
   type RoadmapApiEntry,
-} from '../src/lib/skillSnapshot';
+} from '../src/lib/skillSnapshot.js';
 
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
@@ -229,90 +229,114 @@ async function scanGithubUser(username: string): Promise<{
 }
 
 async function handleSnapshot(usernameRaw: string, roadmapRaw: string, request: Request): Promise<Response> {
-  const now = Date.now();
-  const ip = getClientIp(request);
-  const rateCheck = checkPerIpRateLimit(ip, now);
-  if (!rateCheck.allowed) {
-    return jsonResponse(
-      { error: 'rate_limited', message: 'Too many snapshot requests. Please try again later.' },
-      429,
-      { 'Retry-After': String(rateCheck.retryAfterSeconds) }
-    );
-  }
-
-  const validation = validateGithubUsername(usernameRaw);
-  if (!validation.valid) {
-    return jsonResponse(
-      { error: 'invalid_username', message: validation.error || 'Invalid GitHub username.' },
-      400
-    );
-  }
-
-  const username = validation.normalized;
-  const roadmapId = (roadmapRaw || 'backend').trim() || 'backend';
-  const cacheKey = username.toLowerCase();
-
-  let scanResult: {
-    repo_count: number;
-    analyzed_repo_count: number;
-    skills: ComputedSkillWeight[];
-  };
-  let cached = false;
-
-  const cachedEntry = usernameCache.get(cacheKey);
-  if (cachedEntry && cachedEntry.expiresAt > now) {
-    scanResult = {
-      repo_count: cachedEntry.repo_count,
-      analyzed_repo_count: cachedEntry.analyzed_repo_count,
-      skills: cachedEntry.skills,
-    };
-    cached = true;
-  } else {
-    try {
-      scanResult = await scanGithubUser(username);
-      usernameCache.set(cacheKey, {
-        ...scanResult,
-        expiresAt: now + CACHE_TTL_MS,
-      });
-    } catch (err) {
-      if (err instanceof SnapshotHttpError) {
-        return jsonResponse({ error: err.code, message: err.message }, err.status);
-      }
-      return jsonResponse({ error: 'upstream_error', message: 'Unable to analyze GitHub profile right now.' }, 502);
+  try {
+    const now = Date.now();
+    const ip = getClientIp(request);
+    const rateCheck = checkPerIpRateLimit(ip, now);
+    if (!rateCheck.allowed) {
+      return jsonResponse(
+        { error: 'rate_limited', message: 'Too many snapshot requests. Please try again later.' },
+        429,
+        { 'Retry-After': String(rateCheck.retryAfterSeconds) }
+      );
     }
+
+    const validation = validateGithubUsername(usernameRaw);
+    if (!validation.valid) {
+      return jsonResponse(
+        { error: 'invalid_username', message: validation.error || 'Invalid GitHub username.' },
+        400
+      );
+    }
+
+    const username = validation.normalized;
+    const roadmapId = (roadmapRaw || 'backend').trim() || 'backend';
+    const cacheKey = username.toLowerCase();
+
+    let scanResult: {
+      repo_count: number;
+      analyzed_repo_count: number;
+      skills: ComputedSkillWeight[];
+    };
+    let cached = false;
+
+    const cachedEntry = usernameCache.get(cacheKey);
+    if (cachedEntry && cachedEntry.expiresAt > now) {
+      scanResult = {
+        repo_count: cachedEntry.repo_count,
+        analyzed_repo_count: cachedEntry.analyzed_repo_count,
+        skills: cachedEntry.skills,
+      };
+      cached = true;
+    } else {
+      try {
+        scanResult = await scanGithubUser(username);
+        usernameCache.set(cacheKey, {
+          ...scanResult,
+          expiresAt: now + CACHE_TTL_MS,
+        });
+      } catch (err) {
+        if (err instanceof SnapshotHttpError) {
+          return jsonResponse({ error: err.code, message: err.message }, err.status);
+        }
+        return jsonResponse({ error: 'upstream_error', message: 'Unable to analyze GitHub profile right now.' }, 502);
+      }
+    }
+
+    const roadmaps = await fetchPublicRoadmaps(now);
+    const entrySelection = selectEntryLevelTopics(roadmaps, roadmapId, 3);
+
+    return jsonResponse(
+      {
+        roadmap_id: entrySelection.roadmap_id,
+        topic_count: entrySelection.topic_count,
+        entry_topics: entrySelection.entry_topics,
+        entry_topics_source: entrySelection.source,
+        repo_count: scanResult.repo_count,
+        analyzed_repo_count: scanResult.analyzed_repo_count,
+        skills: scanResult.skills,
+        cached,
+      },
+      200
+    );
+  } catch (err) {
+    console.error('[api/snapshot] Unexpected handler error:', err);
+    return jsonResponse(
+      { error: 'internal_error', message: 'Unexpected error while generating snapshot.' },
+      500
+    );
   }
-
-  const roadmaps = await fetchPublicRoadmaps(now);
-  const entrySelection = selectEntryLevelTopics(roadmaps, roadmapId, 3);
-
-  return jsonResponse(
-    {
-      roadmap_id: entrySelection.roadmap_id,
-      topic_count: entrySelection.topic_count,
-      entry_topics: entrySelection.entry_topics,
-      entry_topics_source: entrySelection.source,
-      repo_count: scanResult.repo_count,
-      analyzed_repo_count: scanResult.analyzed_repo_count,
-      skills: scanResult.skills,
-      cached,
-    },
-    200
-  );
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const url = new URL(request.url);
-  const username = url.searchParams.get('username') ?? '';
-  const roadmap = url.searchParams.get('roadmap') ?? 'backend';
-  return handleSnapshot(username, roadmap, request);
+  try {
+    const url = new URL(request.url, 'http://localhost');
+    const username = url.searchParams.get('username') ?? '';
+    const roadmap = url.searchParams.get('roadmap') ?? 'backend';
+    return await handleSnapshot(username, roadmap, request);
+  } catch (err) {
+    console.error('[api/snapshot] GET error:', err);
+    return jsonResponse(
+      { error: 'internal_error', message: 'Unexpected error while generating snapshot.' },
+      500
+    );
+  }
 }
 
 export async function POST(request: Request): Promise<Response> {
-  let body: { username?: string; roadmap?: string } = {};
   try {
-    body = (await request.json()) as { username?: string; roadmap?: string };
-  } catch {
-    return jsonResponse({ error: 'invalid_request', message: 'Expected JSON body.' }, 400);
+    let body: { username?: string; roadmap?: string } = {};
+    try {
+      body = (await request.json()) as { username?: string; roadmap?: string };
+    } catch {
+      return jsonResponse({ error: 'invalid_request', message: 'Expected JSON body.' }, 400);
+    }
+    return await handleSnapshot(body.username ?? '', body.roadmap ?? 'backend', request);
+  } catch (err) {
+    console.error('[api/snapshot] POST error:', err);
+    return jsonResponse(
+      { error: 'internal_error', message: 'Unexpected error while generating snapshot.' },
+      500
+    );
   }
-  return handleSnapshot(body.username ?? '', body.roadmap ?? 'backend', request);
 }
