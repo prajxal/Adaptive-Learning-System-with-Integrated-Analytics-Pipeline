@@ -6,7 +6,7 @@ import {
   type ComputedSkillWeight,
   type GitHubRepoSummary,
   type RoadmapApiEntry,
-} from '../src/lib/skillSnapshot.js';
+} from './_lib/skillSnapshotCore.js';
 
 const RATE_LIMIT_MAX = 10;
 const RATE_LIMIT_WINDOW_MS = 60 * 60 * 1000;
